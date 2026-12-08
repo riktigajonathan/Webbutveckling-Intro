@@ -87,6 +87,8 @@ function draw() {
     // debug print
 
     if (debugEl && tilePreview) {
-        debugEl.html(`tiles: ${tiles.length}`);
+        debugEl.html(`
+            tiles: ${tiles.length}<br>
+        `);
     }
 }
