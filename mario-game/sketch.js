@@ -105,6 +105,7 @@ function draw() {
     if (debugEl && tilePreview) {
         debugEl.html(`
             tiles: ${tiles.length}<br>
+            selected key: ${selectedKey}<br>
         `);
     }
 }
@@ -114,6 +115,13 @@ async function keyPressed() {
         await saveLevelToClipboard();
     } else if (key === "v" || key === "V") {
         await loadLevelFromClipboard();
+    } 
+    
+    // texture switching
+    else if (key === "1") {
+        selectTextureKey("brick.png")
+    } else if (key === "2") {
+        selectTextureKey("rock.png")
     }
 }
 
@@ -161,4 +169,11 @@ async function loadLevelFromClipboard() {
     }
 
     console.log(`loaded ${tiles.length} tiles from clipboard`);
+}
+
+function selectTextureKey(textureKey) {
+    if (!tilePreview) return;
+    selectedKey = textureKey
+    selectedImg = textures[selectedKey]; 
+    tilePreview.texture = selectedImg;
 }
