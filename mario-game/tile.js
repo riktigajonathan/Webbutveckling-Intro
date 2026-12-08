@@ -8,7 +8,7 @@ function clone(instance) {
 }
 
 class Tile {
-    constructor(gx, gy, gw, gh, texture, autoHandled = true) {
+    constructor(gx, gy, gw, gh, texture, autoHandled = true, textureKey = null) {
         this.gx = Math.trunc(gx);
         this.gy = Math.trunc(gy);
         this.gw = Math.trunc(gw);
@@ -17,6 +17,7 @@ class Tile {
         if (autoHandled) {
             tiles.push(this);
         }
+        this.textureKey = textureKey;
     }
 
     draw() {

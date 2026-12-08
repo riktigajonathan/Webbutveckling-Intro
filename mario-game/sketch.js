@@ -4,6 +4,8 @@ let canvasHeight = window.innerHeight;
 const GRID_SIZE = window.innerHeight / 14;
 const TEXTURE_SIZE = window.innerHeight / 14;
 
+let selectedKey = "rock.png";
+
 let textures = {};
 let selectedImg;
 let tilePreview;
@@ -36,9 +38,14 @@ async function setup() {
     await loadTexture("rock.png", canvas);
 
     // select img
-    selectedImg = textures["rock.png"];
+    selectedImg = textures[selectedKey];
     tilePreview = new Tile(0, 0, 1, 1, selectedImg, false);
 
+    const canvasEl = canvas.elt || document.querySelector("canvas");
+    if (canvasEl) {
+        canvasEl.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+    
     // debug element
     debugEl = createDiv("");
     debugEl.style("position", "fixed");
@@ -60,14 +67,24 @@ function draw() {
         tilePreview.gx = Math.floor(mouseX / GRID_SIZE);
         tilePreview.gy = Math.floor(mouseY / GRID_SIZE);
 
-        if (mouseIsPressed && !tileAt(tilePreview.gx, tilePreview.gy)) {
+        if (mouseButton.left && !tileAt(tilePreview.gx, tilePreview.gy)) {
             new Tile(
                 tilePreview.gx,
                 tilePreview.gy,
                 tilePreview.gw,
                 tilePreview.gh,
-                selectedImg
+                selectedImg,
+                true,
+                selectedKey
             );
+        } else if (mouseButton.right) {
+            const target = tileAt(tilePreview.gx, tilePreview.gy);
+            if (target) {
+                const idx = tiles.indexOf(target);
+                if (idx !== -1) {
+                    tiles.splice(idx, 1);
+                }
+            }
         }
     }
 
@@ -85,10 +102,63 @@ function draw() {
     }
 
     // debug print
-
     if (debugEl && tilePreview) {
         debugEl.html(`
             tiles: ${tiles.length}<br>
         `);
     }
+}
+
+async function keyPressed() {
+    if (key === "c" || key === "C") {
+        await saveLevelToClipboard();
+    } else if (key === "v" || key === "V") {
+        await loadLevelFromClipboard();
+    }
+}
+
+async function saveLevelToClipboard() {
+    const exportData = tiles.map(t => ({
+        gx: t.gx,
+        gy: t.gy,
+        gw: t.gw,
+        gh: t.gh,
+        textureKey: t.textureKey ?? null
+    }));
+
+    const data = JSON.stringify(exportData, null, 2);
+    await navigator.clipboard.writeText(data);
+    console.log(`saved ${exportData.length} tiles to clipboard`);
+}
+
+async function loadLevelFromClipboard() {
+    const text = await navigator.clipboard.readText();
+    const parsed = JSON.parse(text);
+
+    if (!Array.isArray(parsed)) {
+        throw new Error("clipboard level data must be an array");
+    }
+
+    tiles.length = 0;
+
+    for (const item of parsed) {
+        const tex =
+            (item.textureKey && textures[item.textureKey]) ||
+            selectedImg ||
+            Object.values(textures)[0];
+
+        if (!tex) continue;
+
+        new Tile(
+            item.gx,
+            item.gy,
+            item.gw ?? 1,
+            item.gh ?? 1,
+            tex,
+            true,
+            item.textureKey ?? null
+        );
+    }
+
+    console.log(`loaded ${tiles.length} tiles from clipboard`);
 }
