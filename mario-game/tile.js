@@ -35,3 +35,19 @@ class Tile {
         pop();
     }
 }
+
+function tileAt(gx, gy) {
+    const x = Math.trunc(gx);
+    const y = Math.trunc(gy);
+
+    for (let i = tiles.length - 1; i >= 0; i--) {
+        const t = tiles[i];
+        const withinX = x >= t.gx && x < t.gx + t.gw;
+        const withinY = y >= t.gy && y < t.gy + t.gh;
+        if (withinX && withinY) {
+            return t;
+        }
+    }
+
+    return null;
+}

@@ -9,6 +9,8 @@ let selectedImg;
 let tilePreview;
 let tiles = [];
 
+let debugEl;
+
 function fixResize() {
     canvasWidth = window.innerWidth;
     canvasHeight = window.innerHeight;
@@ -31,14 +33,26 @@ async function setup() {
 
     // load images
     await loadTexture("brick.png", canvas);
+    await loadTexture("rock.png", canvas);
 
     // select img
-    selectedImg = textures["brick.png"];
+    selectedImg = textures["rock.png"];
     tilePreview = new Tile(0, 0, 1, 1, selectedImg, false);
+
+    // debug element
+    debugEl = createDiv("");
+    debugEl.style("position", "fixed");
+    debugEl.style("top", "10px");
+    debugEl.style("left", "10px");
+    debugEl.style("color", "#fff");
+    debugEl.style("font-family", "monospace");
+    debugEl.style("font-size", "14px");
+    debugEl.style("pointer-events", "none");
 }
 
 function draw() {
     background(92, 148, 252);
+    noStroke();
     translate(-canvasWidth / 2, -canvasHeight / 2);
 
     // update
@@ -46,7 +60,7 @@ function draw() {
         tilePreview.gx = Math.floor(mouseX / GRID_SIZE);
         tilePreview.gy = Math.floor(mouseY / GRID_SIZE);
 
-        if (mouseIsPressed) {
+        if (mouseIsPressed && !tileAt(tilePreview.gx, tilePreview.gy)) {
             new Tile(
                 tilePreview.gx,
                 tilePreview.gy,
@@ -68,5 +82,11 @@ function draw() {
         tilePreview.draw();
         noTint();
         pop();
+    }
+
+    // debug print
+
+    if (debugEl && tilePreview) {
+        debugEl.html(`tiles: ${tiles.length}`);
     }
 }
