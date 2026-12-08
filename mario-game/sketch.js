@@ -11,6 +11,8 @@ let selectedImg;
 let tilePreview;
 let tiles = [];
 
+let scrollX = 0;
+
 let debugEl;
 
 function fixResize() {
@@ -60,11 +62,11 @@ async function setup() {
 function draw() {
     background(92, 148, 252);
     noStroke();
-    translate(-canvasWidth / 2, -canvasHeight / 2);
+    translate(-canvasWidth / 2 - scrollX, -canvasHeight / 2);
 
     // update
     if (tilePreview) {
-        tilePreview.gx = Math.floor(mouseX / GRID_SIZE);
+        tilePreview.gx = Math.floor((mouseX + scrollX) / GRID_SIZE);
         tilePreview.gy = Math.floor(mouseY / GRID_SIZE);
 
         if (mouseButton.right) {
@@ -182,4 +184,9 @@ function selectTextureKey(textureKey) {
     selectedKey = textureKey
     selectedImg = textures[selectedKey]; 
     tilePreview.texture = selectedImg;
+}
+
+function mouseWheel(event) {
+    scrollX += event.delta*0.5;
+    return false;
 }
