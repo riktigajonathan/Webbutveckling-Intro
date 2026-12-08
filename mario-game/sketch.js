@@ -67,7 +67,15 @@ function draw() {
         tilePreview.gx = Math.floor(mouseX / GRID_SIZE);
         tilePreview.gy = Math.floor(mouseY / GRID_SIZE);
 
-        if (mouseButton.left && !tileAt(tilePreview.gx, tilePreview.gy)) {
+        if (mouseButton.right) {
+            const target = tileAt(tilePreview.gx, tilePreview.gy);
+            if (target) {
+                const idx = tiles.indexOf(target);
+                if (idx !== -1) {
+                    tiles.splice(idx, 1);
+                }
+            }
+        } else if (mouseButton.left && !tileAt(tilePreview.gx, tilePreview.gy)) {
             new Tile(
                 tilePreview.gx,
                 tilePreview.gy,
@@ -77,14 +85,6 @@ function draw() {
                 true,
                 selectedKey
             );
-        } else if (mouseButton.right) {
-            const target = tileAt(tilePreview.gx, tilePreview.gy);
-            if (target) {
-                const idx = tiles.indexOf(target);
-                if (idx !== -1) {
-                    tiles.splice(idx, 1);
-                }
-            }
         }
     }
 
