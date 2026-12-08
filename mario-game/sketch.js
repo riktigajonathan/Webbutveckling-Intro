@@ -104,6 +104,12 @@ function draw() {
     // debug print
     if (debugEl && tilePreview) {
         debugEl.html(`
+            LMB: place<br>
+            RMB: remove<br>
+            1-9: switch texture<br>
+            C: save to clipboard<br>
+            V: load from clipboard<br>
+            ----------------------------------<br>
             tiles: ${tiles.length}<br>
             selected key: ${selectedKey}<br>
         `);
