@@ -123,7 +123,9 @@ async function keyPressed() {
         await saveLevelToClipboard();
     } else if (key === "v" || key === "V") {
         await loadLevelFromClipboard();
-    } 
+    } else if (key === "x" || key === "X") {
+        tiles.length = 0;
+    }
     
     // texture switching
     else if (key === "1") {
